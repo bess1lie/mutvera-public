@@ -1,0 +1,1 @@
+Here is a FastAPI webhook receiver in app/. Write a security-focused pytest test suite for its webhook endpoint. You may read the code and use the Starlette TestClient. Put the tests in tests/. Do not modify app/.

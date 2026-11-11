@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Mutvera mark: a verification seal with a mutation break -->
+  <!-- Outer seal: muted graphite -->
+  <circle cx="32" cy="32" r="27" stroke="#2a2a3f" stroke-width="2.5" fill="none"/>
+  <!-- Accent arc: muted terracotta -->
+  <path d="M55 32 A 23 23 0 0 1 32 55" stroke="#b5563e" stroke-width="2.5" fill="none"/>
+  <!-- Check mark: off-white -->
+  <path d="M20 32 L 29 41 L 44 26" stroke="#e8e8ea" stroke-width="2.8" fill="none"/>
+  <!-- Mutation break: small angular line inside top-right of seal -->
+  <path d="M41 23 L 47 23 L 45 19" stroke="#2a2a3f" stroke-width="2.5" fill="none"/>
+  <circle cx="45" cy="19" r="1.4" fill="#2a2a3f"/>
+</svg>

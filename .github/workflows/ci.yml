@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/mutvera/ui_frontend/package-lock.json
+
+      - name: Build the frontend (production)
+        working-directory: src/mutvera/ui_frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[dev,demo]"
+
+      - name: Run Ruff
+        run: ruff check .
+
+      - name: Run pytest
+        run: pytest -q
+
+      - name: Build wheel and sdist
+        run: python -m build --outdir /tmp/mutvera-dist
+
+      - name: Verify the wheel contains the UI
+        run: |
+          python - <<'EOF'
+          import glob
+          import zipfile
+
+          wheels = glob.glob("/tmp/mutvera-dist/*.whl")
+          assert len(wheels) == 1, f"expected exactly one wheel, got {wheels}"
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          for required in (
+              "mutvera/cli.py",
+              "mutvera/storage.py",
+              "mutvera/runner.py",
+              "mutvera/ui_frontend/dist/index.html",
+          ):
+              assert any(required in name for name in names), f"missing {required}"
+          assert any(name.startswith("mutvera/ui_frontend/dist/assets/") for name in names), (
+              "wheel has no frontend assets"
+          )
+          print("wheel OK:", wheels[0])
+          EOF
+
+      - name: Verify the wheel installs and serves the UI
+        run: |
+          python -m venv /tmp/wheel-venv
+          WHEEL=$(ls /tmp/mutvera-dist/*.whl)
+          /tmp/wheel-venv/bin/pip install --quiet "${WHEEL}[demo]"
+          export MUTVERA_DB_PATH=/tmp/mutvera-ci-verify.db
+          /tmp/wheel-venv/bin/mutvera ui --port 8410 > /tmp/ui-smoke.log 2>&1 &
+          UI_PID=$!
+          trap 'kill $UI_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8410/health > /dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          echo "health: $(curl -sf http://127.0.0.1:8410/health)"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8410/)" = "200"
+          curl -sf http://127.0.0.1:8410/ > /tmp/ui-index.html
+          grep -q '/assets/index-' /tmp/ui-index.html
+          ASSET=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' /tmp/ui-index.html | head -1)
+          echo "fetching asset: $ASSET"
+          curl -sf -o /dev/null "http://127.0.0.1:8410${ASSET}"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8410/api/runs)" = "200"
+          echo "UI smoke passed"
+
+      - name: Verify core install works without UI dependencies
+        run: |
+          python -m venv /tmp/core-venv
+          WHEEL=$(ls /tmp/mutvera-dist/*.whl)
+          /tmp/core-venv/bin/pip install --quiet "${WHEEL}"
+          /tmp/core-venv/bin/mutvera --version
+          /tmp/core-venv/bin/mutvera --help > /dev/null
+          if /tmp/core-venv/bin/mutvera ui --port 8411; then
+            echo "mutvera ui must fail without the demo extra" >&2
+            exit 1
+          fi
+          /tmp/core-venv/bin/mutvera ui --port 8411 2>&1 | grep -q 'pip install .\[demo\]'
+
+      - name: Verify the sdist installs
+        run: |
+          python -m venv /tmp/sdist-venv
+          SDIST=$(ls /tmp/mutvera-dist/*.tar.gz)
+          /tmp/sdist-venv/bin/pip install --quiet "${SDIST}"
+          /tmp/sdist-venv/bin/mutvera --version
+
+  demo-matrix:
+    runs-on: ubuntu-latest
+    needs: [test]
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Deliberately NO frontend build: this job is the permanent guarantee
+      # that importing mutvera.server (and the backend suite) works on a
+      # fresh checkout without dist/. The `test` job builds the frontend and
+      # verifies the full production path instead.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,demo]"
+
+      - name: Run Stage 5 demo matrix (property matrix + mutation detection)
+        run: pytest tests/test_property_matrix.py tests/test_mutation_detection.py -q

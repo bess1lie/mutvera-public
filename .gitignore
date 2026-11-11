@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Frontend / build artifacts
+node_modules/
+.vite/
+test-results/
+playwright-report/
+
+# Local developer debris — do not publish (personal paths, one-off scripts)
+/fix_cli.py
+/src/morticia/
+
+# Mutvera local database and WAL files
+mutvera.db
+mutvera.db-wal
+mutvera.db-shm
+mutvera.db-journal
+mutvera.db.lock
