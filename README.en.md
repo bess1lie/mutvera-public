@@ -4,7 +4,7 @@
 
 Mutvera is a local mutation-testing tool for developers who maintain security tests for Python and FastAPI webhook receivers. It measures whether an existing test suite catches deliberately weakened behavior in a trusted local project. It is useful when adding regression tests or reviewing fixes in webhook receivers.
 
-**Status:** 0.1.0rc1 · local release candidate · Python 3.11+ · [MIT](LICENSE)
+**Status:** 0.1.0rc1 · release candidate on main · Python 3.11+ · [MIT](LICENSE)
 
 ## Read the results
 
