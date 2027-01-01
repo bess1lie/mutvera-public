@@ -226,6 +226,7 @@ def _render_audit_suite(report: AuditSuiteReport) -> str:
     parts.append("</div>")
 
     parts.append("<h2>Executive summary</h2>")
+    parts.append(f"<p>{html.escape(report.interpretation)}</p>")
     parts.append(
         _render_table(
             [

@@ -69,7 +69,7 @@ async function request<T>(
       throw new ApiError(`Request timed out after ${Math.round(timeoutMs / 1000)}s: ${path}`, null);
     }
     throw new ApiError(
-      'Cannot reach the Mutvera backend. Is `mutvera ui` running on 127.0.0.1:8000?',
+      'Cannot reach the Mutvera backend at ' + window.location.host + '.',
       null,
     );
   } finally {

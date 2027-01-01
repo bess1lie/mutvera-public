@@ -49,7 +49,11 @@ from mutvera.ui import (
 
 app = typer.Typer(
     add_completion=False,
-    help="Local, defensive mutation evidence for security tests.",
+    help=(
+        "Check security tests in trusted local projects only. "
+        "Project code runs with your permissions. Temporary copies are not a sandbox "
+        "and do not isolate network or filesystem access."
+    ),
 )
 scope_app = typer.Typer(
     add_completion=False,
@@ -241,9 +245,7 @@ def audit_suite_command(
     out_dir: Path | None = typer.Option(  # noqa: B008 - typer option declaration
         None,
         "--out-dir",
-        help=(
-            "Directory for report.json/report.md/report.sarif; must be inside the authorized root."
-        ),
+        help=("Directory for JSON, Markdown, HTML and SARIF reports inside the authorized root."),
     ),
 ) -> None:
     """Audit a trusted local project's test suite against mutation campaigns.
@@ -294,6 +296,8 @@ def audit_suite_command(
     print_campaign_summary(result)
 
     exit_code = campaign_exit_code(result)
+    if exit_code == 1 and result.original_unchanged:
+        c.print("Exit 1: some changes went undetected. Review SURVIVED entries in the report.")
     if exit_code == 3:
         c.print("campaign is incomplete; the score above is a partial observation only.")
     elif exit_code == 4:
@@ -357,9 +361,7 @@ def prove_command(
     out_dir: Path | None = typer.Option(  # noqa: B008 - typer option declaration
         None,
         "--out-dir",
-        help=(
-            "Directory for report.json/report.md/report.sarif; must be inside the authorized root."
-        ),
+        help=("Directory for JSON, Markdown, HTML and SARIF reports inside the authorized root."),
     ),
 ) -> None:
     """Verify a regression test against a vulnerable and fixed project.

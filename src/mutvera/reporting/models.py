@@ -1,4 +1,4 @@
-"""Structured report models for proofix.
+"""Structured report models for Mutvera.
 
 These models are deliberately independent of campaign execution. They carry
 only data that is safe to serialize and accept a timestamp from the caller so
@@ -92,6 +92,23 @@ class AuditSuiteReport:
     original_tree_unchanged: bool = True
     baseline_failing_tests: tuple[str, ...] = ()
     integrity: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def interpretation(self) -> str:
+        if self.baseline_status != "PASS":
+            return "The original tests failed. Resolve the baseline before interpreting coverage."
+        if not self.original_tree_unchanged or self.control_status != "CONTROL_SURVIVED":
+            return "Check source integrity and the control result before relying on this run."
+        if self.completeness != "complete":
+            return "This run is incomplete. Review the unresolved results before comparing scores."
+        if self.survived_count:
+            return (
+                "Exit code 1 means the tests still passed after some changes. "
+                "Review the SURVIVED rows for gaps in test coverage. "
+                "This is expected for the bundled route-only smoke test. "
+                "The score measures detection of selected changes, not application security."
+            )
+        return "The score applies only to the selected changes and tests in this run."
 
     @property
     def real_outcomes(self) -> tuple[CampaignOutcomeReport, ...]:

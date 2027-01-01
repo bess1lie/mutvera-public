@@ -1,0 +1,16 @@
+version: 1
+authorization:
+  approved: true
+  owner: "Bundled synthetic fixture"
+project:
+  root: protected
+  allowed_root: ..
+  project_id: mutvera-demo
+roles:
+  signature_verifier: "app/security.py::verify_signature"
+  timestamp_check: "app/security.py::check_timestamp"
+  dedupe_claim: "app/store.py::claim_event"
+  dedupe_key: "app/store.py::make_dedupe_key"
+execution:
+  timeout_seconds: 60
+  max_copy_mb: 50

@@ -1,0 +1,11 @@
+include README.en.md README.ru.md SECURITY.md CHANGELOG.md
+include .github/workflows/ci.yml
+recursive-include tests *.py
+recursive-include experiments/webhook-tests *.md *.py *.json
+include src/mutvera/ui_frontend/index.html
+include src/mutvera/ui_frontend/package.json src/mutvera/ui_frontend/package-lock.json
+include src/mutvera/ui_frontend/tsconfig.json src/mutvera/ui_frontend/vite.config.ts
+recursive-include src/mutvera/ui_frontend/public *.svg
+recursive-include src/mutvera/ui_frontend/src *.ts *.tsx *.css
+recursive-include docs *.md
+recursive-include examples *.md *.py *.yaml

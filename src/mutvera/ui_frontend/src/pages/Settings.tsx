@@ -214,7 +214,7 @@ export function Settings() {
                 </tr>
                 <tr>
                   <td>{t('settings.addressLabel')}</td>
-                  <td className="mono">127.0.0.1:8000</td>
+                  <td className="mono">{window.location.host}</td>
                 </tr>
                 <tr>
                   <td>{t('settings.apiReference')}</td>

@@ -20,7 +20,7 @@ const CLI_COMMANDS = [
   {
     id: 'audit-suite',
     labelKey: 'reports.auditLabel' as const,
-    command: 'mutvera audit-suite --scope mutvera.yaml --project <dir> --suite <tests-dir>',
+    command: 'mutvera audit-suite --scope mutvera.yaml --tests <tests-dir> --out-dir <out-dir>',
     noteKey: 'reports.auditNote' as const,
   },
 ];

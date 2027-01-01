@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mutvera"
-version = "0.0.1"
+version = "0.1.0rc1"
 description = "Local, defensive mutation evidence for security tests of Python + FastAPI webhook receivers."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,7 @@ dev = [
 ]
 
 demo = [
+    "pytest>=8.0",
     "fastapi>=0.111",
     "httpx>=0.27",
     "uvicorn>=0.29",
@@ -35,13 +36,22 @@ demo = [
 mutvera = "mutvera.cli:app"
 
 [tool.setuptools]
+include-package-data = false
 package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+namespaces = false
 
 [tool.setuptools.package-data]
 mutvera = ["ui_frontend/dist/*", "ui_frontend/dist/assets/*"]
+
+[tool.setuptools.data-files]
+"share/mutvera" = ["README.md", "README.en.md", "README.ru.md", "CHANGELOG.md", "LICENSE", "SECURITY.md"]
+"share/mutvera/docs" = ["docs/*.md"]
+"share/mutvera/examples" = ["examples/README.md", "examples/demo-scope.yaml"]
+"share/mutvera/examples/protected/app" = ["examples/protected/app/*.py"]
+"share/mutvera/examples/protected/smoke_tests" = ["examples/protected/smoke_tests/test_smoke.py"]
 
 [tool.ruff]
 line-length = 100

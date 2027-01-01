@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from mutvera.campaign import CampaignOutcome, CampaignOutcomeKind, CampaignResult
 from mutvera.prove import ProveResult, ProveStep, ProveStepStatus
+from mutvera.reporting.html_writer import render_html
 from mutvera.reporting.json_writer import render_json
 from mutvera.reporting.markdown_writer import render_markdown
 from mutvera.reporting.models import (
@@ -169,6 +171,18 @@ def test_audit_suite_markdown(tmp_path: Path) -> None:
     result = _campaign(tmp_path, outcomes)
     report = build_audit_suite_report(result, scope, timestamp="2026-01-01T00:00:00Z")
     body = render_markdown(report)
+
+    assert body.startswith("# Mutvera audit-suite report")
+    complete = replace(report, control_status="CONTROL_SURVIVED", completeness="complete")
+    for render in (render_markdown, render_html):
+        assert "Exit code 1" in render(complete)
+        for invalid in (
+            replace(complete, control_status="CONTROL_KILLED"),
+            replace(complete, baseline_status="ERROR"),
+            replace(complete, completeness="incomplete"),
+            replace(complete, original_tree_unchanged=False),
+        ):
+            assert "Exit code 1" not in render(invalid)
 
     assert "SURVIVED (1)" in body
     assert "## Mutation results" in body

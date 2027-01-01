@@ -375,14 +375,14 @@ export const en: Messages = {
     proveLabel: 'Verify a regression test and render all reports',
     proveNote: 'Writes report.json, report.md, report.html and report.sarif into <out-dir>.',
     auditLabel: 'Audit an existing test suite',
-    auditNote: 'Renders the same four report files when --out-dir is given.',
+    auditNote: 'Use a test path relative to the project root and a new directory for the reports.',
     htmlReportNote:
       'The HTML report is self-contained and opens in any browser — the fastest way to read a full campaign summary. SARIF plugs into code-scanning pipelines. JSON is the stable machine-readable format.',
     serverTitle: 'Reports known to the server',
     serverSub: 'GET /api/reports — reports registered with this UI session',
     emptyTitle: 'No reports registered',
     emptyDesc:
-      'The UI report registry is populated only by in-process code — no backend endpoint writes into it yet, so this list is empty even after CLI runs. Reports written by mutvera prove --out-dir land on disk directly; open report.html from the output directory.',
+      'CLI reports are saved to disk. Open report.html in the directory specified by --out-dir. For runs started in the interface, open the run details.',
     refresh: 'Refresh',
     loadError: 'Failed to load reports',
     colReport: 'Report',

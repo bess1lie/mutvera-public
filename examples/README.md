@@ -40,5 +40,5 @@ therefore produces a different deduplication key and a second side effect.
 ## Trust model
 
 These fixtures are for trusted local development and tests only. A temporary directory
-is not a security sandbox. Proofix v0.1 does not guarantee network isolation and does
+is not a security sandbox. Mutvera v0.1 does not guarantee network isolation and does
 not support arbitrary hostile or untrusted code.

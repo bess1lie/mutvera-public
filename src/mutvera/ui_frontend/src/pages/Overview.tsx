@@ -215,7 +215,7 @@ export function Overview() {
                     </tr>
                     <tr>
                       <td>{t('overview.addressLabel')}</td>
-                      <td className="mono">127.0.0.1:8000</td>
+                      <td className="mono">{window.location.host}</td>
                     </tr>
                     <tr>
                       <td>{t('overview.bindingLabel')}</td>

@@ -6,6 +6,19 @@ yet publish tagged releases.
 
 ## [Unreleased]
 
+## 0.1.0rc1 · Local release candidate
+
+- Bundle the React UI in both release archives. Show the active host and port
+  in the UI and correct the audit command on the Reports page.
+
+- Run the synthetic FastAPI smoke test from a source distribution or the wheel's
+  bundled example. The demo extra now includes the fixed pytest runner.
+- Read the exit-code explanation in HTML and Markdown. The route-only test
+  intentionally leaves behavioral changes undetected.
+- CLI help describes the local trust model. Temporary copies do not isolate
+  project code. This prototype covers a synthetic protocol and a limited
+  set of mutations.
+
 ### Added
 
 - Failure evidence on campaign outcomes (`failure_evidence`): one observable `FailureEvidence` per failing test — `kind` (`ASSERTION_FAILURE` | `EXCEPTION` | `UNKNOWN`), `test_node_id`, `source` (`junit_failure` | `junit_error`), and a redacted single-line message (≤200 chars, no traceback). Evidence describes what JUnit showed; verdicts, mutation score and exit codes are unchanged. Stored in the new nullable `failure_evidence_json` column (additive; `SCHEMA_VERSION` stays 1; existing databases upgrade in place on first run), surfaced as an optional key in JSON reports and rendered conditionally in Markdown/HTML.

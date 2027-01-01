@@ -76,6 +76,18 @@ jobs:
           python -m venv /tmp/wheel-venv
           WHEEL=$(ls /tmp/mutvera-dist/*.whl)
           /tmp/wheel-venv/bin/pip install --quiet "${WHEEL}[demo]"
+          demo_dir=$(mktemp -d)
+          cp -R /tmp/wheel-venv/share/mutvera/examples "$demo_dir/"
+          (
+            cd "$demo_dir"
+            /tmp/wheel-venv/bin/mutvera scope check examples/demo-scope.yaml
+            status=0
+            /tmp/wheel-venv/bin/mutvera audit-suite --scope examples/demo-scope.yaml \
+              --tests smoke_tests --out-dir reports || status=$?
+            test "$status" -eq 1
+            test -s reports/report.html
+            grep -q 'Exit code 1' reports/report.md
+          )
           export MUTVERA_DB_PATH=/tmp/mutvera-ci-verify.db
           /tmp/wheel-venv/bin/mutvera ui --port 8410 > /tmp/ui-smoke.log 2>&1 &
           UI_PID=$!
@@ -106,6 +118,25 @@ jobs:
             exit 1
           fi
           /tmp/core-venv/bin/mutvera ui --port 8411 2>&1 | grep -q 'pip install .\[demo\]'
+
+      - name: Verify the sdist contains the documented demo
+        run: |
+          python - <<'EOF'
+          import glob
+          import tarfile
+
+          (archive,) = glob.glob("/tmp/mutvera-dist/*.tar.gz")
+          with tarfile.open(archive) as package:
+              members = {name.partition("/")[2] for name in package.getnames()}
+          required = {
+              "README.en.md",
+              "docs/safety.md",
+              "examples/demo-scope.yaml",
+              "examples/protected/app/main.py",
+              "examples/protected/smoke_tests/test_smoke.py",
+          }
+          assert required <= members, required - members
+          EOF
 
       - name: Verify the sdist installs
         run: |
@@ -143,3 +174,23 @@ jobs:
 
       - name: Run Stage 5 demo matrix (property matrix + mutation detection)
         run: pytest tests/test_property_matrix.py tests/test_mutation_detection.py -q
+
+      - name: Run the documented CLI demo
+        run: |
+          mutvera scope check examples/demo-scope.yaml
+          status=0
+          mutvera audit-suite --scope examples/demo-scope.yaml --tests smoke_tests --out-dir build/demo || status=$?
+          test "$status" -eq 1
+          test -s build/demo/report.html
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("build/demo/report.json").read_text())
+          summary = report["summary"]
+          assert report["baseline"]["status"] == "PASS"
+          assert summary["completeness"] == "complete"
+          assert summary["control_status"] == "CONTROL_SURVIVED"
+          assert summary["original_tree_unchanged"]
+          assert summary["survived"] == 6 and summary["killed"] == 0
+          EOF

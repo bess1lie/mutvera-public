@@ -47,7 +47,7 @@ Fresh database state is created for every independent property test by
 between fixtures and no database file is created under `examples/`, `tests/` or
 `src/` by the pack.
 
-## Proofix-demo-v1 protocol under test
+## mutvera-demo-v1 protocol under test
 
 - Signature header: `X-Signature: t=<unix_seconds>,v1=<hex_hmac_sha256>`
 - Signed bytes: `str(t).encode("ascii") + b"." + raw_request_body`

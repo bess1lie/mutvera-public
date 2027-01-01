@@ -1,6 +1,6 @@
 # Reports (mutvera)
 
-This document describes Stage 6: JSON, Markdown and SARIF 2.1.0 reports for
+Mutvera produces HTML, JSON, Markdown and SARIF 2.1.0 reports for
 
 - `mutvera audit-suite`
 - `mutvera prove`

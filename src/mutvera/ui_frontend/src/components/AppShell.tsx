@@ -157,7 +157,7 @@ function ServerStatus() {
     <div className="server-line" title={title}>
       <span className={`status-dot ${health === 'up' ? 'ok' : health === 'down' ? 'err' : ''}`} aria-hidden="true" />
       <span>{health === 'down' ? t('nav.serverDown') : t('nav.localServer')}</span>
-      <span className="mono">127.0.0.1:8000</span>
+      <span className="mono">{window.location.host}</span>
     </div>
   );
 }

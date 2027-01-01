@@ -45,7 +45,7 @@ def _table_row(cells) -> str:
 
 def render_audit_suite(report: AuditSuiteReport) -> str:
     lines: list[str] = []
-    lines.append("# Proofix audit-suite report")
+    lines.append("# Mutvera audit-suite report")
     lines.append("")
     lines.append(f"- Tool: {report.tool_name} {report.tool_version}")
     lines.append(f"- Schema version: {report.schema_version}")
@@ -56,6 +56,7 @@ def render_audit_suite(report: AuditSuiteReport) -> str:
     lines.append(f"- Max copy size: {report.scope.max_copy_mb} MB")
     lines.append("")
     lines.append("## Executive summary")
+    lines.extend(["", report.interpretation])
     lines.append("")
     lines.append(
         f"- Baseline: {report.baseline_status} (collected: {report.baseline_tests_collected})"
@@ -196,7 +197,7 @@ def render_audit_suite(report: AuditSuiteReport) -> str:
 
 def render_prove(report: ProveReport) -> str:
     lines: list[str] = []
-    lines.append("# Proofix prove report")
+    lines.append("# Mutvera prove report")
     lines.append("")
     lines.append(f"- Tool: {report.tool_name} {report.tool_version}")
     lines.append(f"- Schema version: {report.schema_version}")
